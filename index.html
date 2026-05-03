@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Houssay Árboles">
+<meta name="theme-color" content="#3B6D11">
+<title>Relevamiento Arbolado — Parque Houssay</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde:        #3B6D11;
+    --verde-dark:   #27500A;
+    --verde-mid:    #639922;
+    --verde-light:  #C0DD97;
+    --verde-bg:     #EAF3DE;
+    --amber:        #BA7517;
+    --amber-bg:     #FAEEDA;
+    --rojo:         #A32D2D;
+    --rojo-bg:      #FCEBEB;
+    --gris:         #5F5E5A;
+    --gris-bg:      #F1EFE8;
+    --text:         #1a1a18;
+    --text-2:       #5F5E5A;
+    --text-3:       #888780;
+    --border:       rgba(0,0,0,0.1);
+    --border-2:     rgba(0,0,0,0.18);
+    --surface:      #ffffff;
+    --surface-2:    #f7f6f2;
+    --surface-3:    #f0efe9;
+    --radius:       10px;
+    --radius-sm:    6px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface-2);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--verde);
+    color: #fff;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.18);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 15px; font-weight: 500; line-height: 1.2; }
+  .header-text p  { font-size: 12px; opacity: 0.75; }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.2);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ── Nav tabs ── */
+  .nav-tabs {
+    display: flex;
+    background: var(--verde-dark);
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    border-bottom: 2px solid transparent;
+  }
+  .nav-tab.active {
+    color: #fff;
+    border-bottom-color: var(--verde-light);
+  }
+
+  /* ── Panels ── */
+  .panel { display: none; padding: 16px; max-width: 640px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── Cards métricas ── */
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+  }
+  .metric-card .num {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--verde);
+    font-family: 'DM Mono', monospace;
+  }
+  .metric-card .lbl {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  /* ── Secciones del formulario ── */
+  .section {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .section-head {
+    padding: 10px 14px;
+    background: var(--surface-3);
+    border-bottom: 0.5px solid var(--border);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .section-body { padding: 14px; }
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--text-2); }
+  .field input, .field select, .field textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--verde-mid);
+    box-shadow: 0 0 0 3px rgba(99,153,34,0.12);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field-full { grid-column: 1 / -1; }
+
+  /* ── Estado sanitario ── */
+  .estado-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .estado-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border-2);
+    background: var(--surface-2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.15s;
+  }
+  .estado-btn.sel-bueno   { background: var(--verde-bg);  color: var(--verde);  border-color: var(--verde-mid); }
+  .estado-btn.sel-regular { background: var(--amber-bg);  color: var(--amber);  border-color: var(--amber); }
+  .estado-btn.sel-malo    { background: var(--rojo-bg);   color: var(--rojo);   border-color: var(--rojo); }
+  .estado-btn.sel-muerto  { background: var(--gris-bg);   color: var(--gris);   border-color: var(--gris); }
+
+  /* ── Geolocalización ── */
+  .geo-box {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    border: 0.5px solid var(--border);
+  }
+  .geo-row { display: flex; gap: 8px; align-items: flex-end; }
+  .geo-row .field { flex: 1; }
+  .geo-btn {
+    padding: 8px 14px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--verde);
+    background: var(--verde);
+    color: #fff;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: 500;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .geo-btn:hover { background: var(--verde-dark); }
+  .geo-status {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .geo-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border-2);
+    flex-shrink: 0;
+  }
+  .geo-dot.ok    { background: var(--verde-mid); }
+  .geo-dot.error { background: var(--rojo); }
+  .geo-dot.loading { background: var(--amber); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Fotos ── */
+  .foto-zone {
+    border: 1.5px dashed var(--border-2);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--surface-2);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .foto-zone:hover { border-color: var(--verde-mid); background: var(--verde-bg); }
+  .foto-zone p { font-size: 13px; color: var(--text-3); margin-top: 6px; }
+  .foto-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .foto-thumb {
+    width: 70px; height: 70px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+  }
+
+  /* ── Acciones ── */
+  .actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 0.5px solid var(--border);
+  }
+  .btn-sec {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border-2);
+    background: transparent;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.15s;
+  }
+  .btn-sec:hover { border-color: var(--verde); color: var(--verde); }
+  .btn-pri {
+    padding: 9px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--verde);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: #fff;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .btn-pri:hover { background: var(--verde-dark); }
+  .btn-pri:active { transform: scale(0.98); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--verde-dark);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Panel lista ── */
+  .lista-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .lista-header h2 { font-size: 15px; font-weight: 500; }
+  .btn-export {
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--verde);
+    background: var(--verde-bg);
+    color: var(--verde);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn-export:hover { background: var(--verde-light); }
+
+  .arbol-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .arbol-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-3);
+    min-width: 48px;
+  }
+  .arbol-info { flex: 1; min-width: 0; }
+  .arbol-nombre { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arbol-cientifico { font-size: 12px; color: var(--text-3); font-style: italic; }
+  .arbol-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .estado-badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-Bueno   { background: var(--verde-bg);  color: var(--verde);  }
+  .badge-Regular { background: var(--amber-bg);  color: var(--amber);  }
+  .badge-Malo    { background: var(--rojo-bg);   color: var(--rojo);   }
+  .badge-Muerto  { background: var(--gris-bg);   color: var(--gris);   }
+  .badge-        { background: var(--surface-3); color: var(--text-3); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-3);
+  }
+  .empty-state svg { opacity: 0.3; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-3);
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .btn-del:hover { color: var(--rojo); background: var(--rojo-bg); }
+
+  /* ── Mapa simple ── */
+  #mapa-container {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  #map { width: 100%; height: 380px; }
+
+  /* ── Scroll suave ── */
+  html { scroll-behavior: smooth; }
+
+  /* Mobile tweaks */
+  @media (max-width: 400px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .geo-row { flex-direction: column; }
+    .geo-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22V12"/>
+        <path d="M12 12C12 7 8 4 4 5c0 4 2.5 7 8 7z"/>
+        <path d="M12 12C12 7 16 4 20 5c0 4-2.5 7-8 7z"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Parque Bernardo Houssay</h1>
+      <p>Relevamiento de arbolado — Puerto Madryn</p>
+    </div>
+    <div class="header-badge" id="id-display">Ej. #001</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel('form')">Cargar árbol</button>
+    <button class="nav-tab" onclick="showPanel('lista')">Lista</button>
+    <button class="nav-tab" onclick="showPanel('mapa')">Mapa</button>
+  </div>
+</header>
+
+<div id="panel-form" class="panel active">
+
+  <div class="metric-row">
+    <div class="metric-card">
+      <div class="num" id="cnt-total">0</div>
+      <div class="lbl">relevados</div>
+    </div>
+    <div class="metric-card">
+      <div class="num" id="cnt-hoy">0</div>
+      <div class="lbl">hoy</div>
+    </div>
+    <div class="metric-card">
+      <div class="num" id="cnt-geo">0</div>
+      <div class="lbl">georreferenciados</div>
+    </div>
+  </div>
+
+  <!-- Identificación taxonómica -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 4 5c0 4 2.5 7 8 7z"/><path d="M12 12C12 7 16 4 20 5c0 4-2.5 7-8 7z"/></svg>
+      Identificación taxonómica
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Nombre común</label>
+          <input type="text" id="nombre-comun" placeholder="ej. Álamo, Pino, Sauce…">
+        </div>
+        <div class="field">
+          <label>Nombre científico</label>
+          <input type="text" id="nombre-cientifico" placeholder="ej. Populus alba">
+        </div>
+        <div class="field">
+          <label>Familia botánica</label>
+          <input type="text" id="familia" placeholder="ej. Salicaceae">
+        </div>
+        <div class="field">
+          <label>Origen</label>
+          <select id="origen">
+            <option value="">— seleccionar —</option>
+            <option>Nativa</option>
+            <option>Exótica</option>
+            <option>Naturalizada</option>
+            <option>Indeterminado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Morfología -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="17 7 12 2 7 7"/></svg>
+      Morfología
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Altura estimada (m)</label>
+          <input type="number" id="altura" placeholder="0.0" step="0.5" min="0">
+        </div>
+        <div class="field">
+          <label>DAP — diám. pecho (cm)</label>
+          <input type="number" id="dap" placeholder="0" min="0">
+        </div>
+        <div class="field">
+          <label>Diámetro de copa (m)</label>
+          <input type="number" id="copa" placeholder="0.0" step="0.5" min="0">
+        </div>
+        <div class="field">
+          <label>Porte / forma de copa</label>
+          <select id="porte">
+            <option value="">— seleccionar —</option>
+            <option>Columnar</option>
+            <option>Globoso</option>
+            <option>Piramidal</option>
+            <option>Extendido</option>
+            <option>Irregular</option>
+            <option>Llorón</option>
+            <option>Estratificado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Densidad de follaje</label>
+          <select id="follaje">
+            <option value="">— seleccionar —</option>
+            <option>Denso</option>
+            <option>Medio</option>
+            <option>Escaso</option>
+            <option>Sin follaje / caducifolio</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fenología actual</label>
+          <select id="fenologia">
+            <option value="">— seleccionar —</option>
+            <option>Brotación</option>
+            <option>Floración</option>
+            <option>Fructificación</option>
+            <option>Foliación plena</option>
+            <option>Senescencia</option>
+            <option>Reposo vegetativo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado sanitario -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Estado sanitario
+    </div>
+    <div class="section-body">
+      <div class="field" style="margin-bottom:12px;">
+        <label>Estado general</label>
+        <div class="estado-row" id="estado-row">
+          <button class="estado-btn" onclick="setEstado('Bueno','sel-bueno',this)">Bueno</button>
+          <button class="estado-btn" onclick="setEstado('Regular','sel-regular',this)">Regular</button>
+          <button class="estado-btn" onclick="setEstado('Malo','sel-malo',this)">Malo</button>
+          <button class="estado-btn" onclick="setEstado('Muerto','sel-muerto',this)">Muerto / seco</button>
+        </div>
+        <input type="hidden" id="estado-val">
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Inclinación</label>
+          <select id="inclinacion">
+            <option value="">— seleccionar —</option>
+            <option>Vertical (recto)</option>
+            <option>Leve inclinación</option>
+            <option>Inclinado</option>
+            <option>Muy inclinado / riesgo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estado de raíces</label>
+          <select id="raices">
+            <option value="">— seleccionar —</option>
+            <option>Sin problemas</option>
+            <option>Raíces superficiales</option>
+            <option>Daño en pavimento / vereda</option>
+            <option>Raíces expuestas</option>
+            <option>Pudrición radical</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Plagas / enfermedades</label>
+          <select id="plagas">
+            <option value="">— seleccionar —</option>
+            <option>Sin evidencia</option>
+            <option>Leve</option>
+            <option>Moderada</option>
+            <option>Severa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Daños en tronco</label>
+          <select id="tronco">
+            <option value="">— seleccionar —</option>
+            <option>Sin daños</option>
+            <option>Cavidades</option>
+            <option>Daño mecánico</option>
+            <option>Pudrición</option>
+            <option>Vandalismo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Intervención previa</label>
+          <select id="intervencion">
+            <option value="">— seleccionar —</option>
+            <option>Sin intervención</option>
+            <option>Poda reciente</option>
+            <option>Poda antigua / mal ejecutada</option>
+            <option>Cableado / tutores</option>
+            <option>Tratamiento fitosanitario</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Riesgo para personas</label>
+          <select id="riesgo">
+            <option value="">— seleccionar —</option>
+            <option>Sin riesgo</option>
+            <option>Bajo</option>
+            <option>Moderado</option>
+            <option>Alto — requiere atención urgente</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Georreferenciación -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z"/></svg>
+      Georreferenciación
+    </div>
+    <div class="section-body">
+      <div class="geo-box">
+        <div class="geo-row">
+          <div class="field">
+            <label>Latitud</label>
+            <input type="text" id="lat" placeholder="-42.753…" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Longitud</label>
+            <input type="text" id="lng" placeholder="-65.043…" inputmode="decimal">
+          </div>
+          <button class="geo-btn" onclick="obtenerGeo()">📍 GPS</button>
+        </div>
+        <div class="geo-status">
+          <span class="geo-dot" id="geo-dot"></span>
+          <span id="geo-msg">Presioná GPS para capturar la ubicación del árbol</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contexto y ubicación -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Contexto y ubicación
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Sector del parque</label>
+          <input type="text" id="sector" placeholder="ej. Sector norte, cerca del ingreso…">
+        </div>
+        <div class="field">
+          <label>N° correlativo en el parque</label>
+          <input type="number" id="num-arbol" placeholder="1, 2, 3…" min="1">
+        </div>
+        <div class="field">
+          <label>Entorno inmediato</label>
+          <select id="entorno">
+            <option value="">— seleccionar —</option>
+            <option>Espacio abierto</option>
+            <option>Junto a sendero</option>
+            <option>Junto a área de juegos</option>
+            <option>Aislado</option>
+            <option>Agrupado (bosquete)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sustrato / suelo</label>
+          <select id="sustrato">
+            <option value="">— seleccionar —</option>
+            <option>Tierra natural</option>
+            <option>Área pavimentada</option>
+            <option>Contenedor / alcorque</option>
+            <option>Suelo compactado</option>
+          </select>
+        </div>
+        <div class="field field-full">
+          <label>Observaciones adicionales</label>
+          <textarea id="observaciones" placeholder="Cavidades, nidos, vandalismo, señales de riego, conflictos con infraestructura, etc."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relevamiento -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Datos del relevamiento
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Relevador / responsable</label>
+          <input type="text" id="relevador" placeholder="Nombre y apellido">
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="fecha">
+        </div>
+        <div class="field">
+          <label>Institución / organismo</label>
+          <input type="text" id="institucion" placeholder="ej. Municipalidad, ONG, Univ…">
+        </div>
+        <div class="field">
+          <label>Método de identificación</label>
+          <select id="metodo-id">
+            <option value="">— seleccionar —</option>
+            <option>Reconocimiento in situ</option>
+            <option>Consulta bibliográfica</option>
+            <option>App de identificación</option>
+            <option>Consulta a especialista</option>
+            <option>Indeterminado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fotografías -->
+  <div class="section">
+    <div class="section-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Fotografías
+    </div>
+    <div class="section-body">
+      <div class="foto-zone" onclick="document.getElementById('foto-input').click()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <p>Tocá para agregar fotos del árbol (porte, tronco, corteza, copa, daños)</p>
+        <input type="file" id="foto-input" accept="image/*" multiple capture="environment" style="display:none" onchange="previewFotos(event)">
+      </div>
+      <div class="foto-preview" id="foto-preview"></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-sec" onclick="limpiarFormulario()">Nuevo ejemplar</button>
+    <button class="btn-pri" onclick="guardarEjemplar()">Guardar ejemplar</button>
+  </div>
+
+</div><!-- /panel-form -->
+
+<!-- Panel lista -->
+<div id="panel-lista" class="panel">
+  <div class="lista-header">
+    <h2 id="lista-titulo">0 ejemplares relevados</h2>
+    <button class="btn-export" onclick="exportarCSV()">Exportar CSV</button>
+  </div>
+  <div id="lista-container"></div>
+</div>
+
+<!-- Panel mapa -->
+<div id="panel-mapa" class="panel">
+  <div id="mapa-container">
+    <div id="map"></div>
+  </div>
+  <p style="font-size:12px; color: var(--text-3); text-align:center;">Los árboles con coordenadas GPS aparecen en el mapa</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script>
+var STORE_KEY = 'arboles_houssay_v1';
+var ejemplares = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+var estadoActual = '';
+var mapInstance = null;
+var mapMarkers = [];
+
+// ── Init ──
+window.addEventListener('DOMContentLoaded', function() {
+  var hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('fecha').value = hoy;
+  actualizarContadores();
+  actualizarID();
+  renderLista();
+});
+
+// ── Tabs ──
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'mapa') initMapa();
+  if (name === 'lista') renderLista();
+}
+
+// ── Contadores ──
+function actualizarContadores() {
+  var hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('cnt-total').textContent = ejemplares.length;
+  document.getElementById('cnt-hoy').textContent = ejemplares.filter(function(e){ return e.fecha === hoy; }).length;
+  document.getElementById('cnt-geo').textContent = ejemplares.filter(function(e){ return e.lat && e.lat !== ''; }).length;
+}
+
+function actualizarID() {
+  var n = ejemplares.length + 1;
+  document.getElementById('id-display').textContent = 'Ej. #' + String(n).padStart(3,'0');
+}
+
+// ── Estado sanitario ──
+function setEstado(val, cls, btn) {
+  estadoActual = val;
+  document.getElementById('estado-val').value = val;
+  document.querySelectorAll('.estado-btn').forEach(function(b){
+    b.className = 'estado-btn';
+  });
+  btn.className = 'estado-btn ' + cls;
+}
+
+// ── GPS ──
+function obtenerGeo() {
+  var dot = document.getElementById('geo-dot');
+  var msg = document.getElementById('geo-msg');
+  dot.className = 'geo-dot loading';
+  msg.textContent = 'Obteniendo ubicación GPS…';
+  if (!navigator.geolocation) {
+    dot.className = 'geo-dot error';
+    msg.textContent = 'GPS no disponible. Ingresá las coordenadas manualmente.';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
+      dot.className = 'geo-dot ok';
+      msg.textContent = 'Ubicación capturada — precisión ±' + Math.round(pos.coords.accuracy) + ' m';
+    },
+    function() {
+      dot.className = 'geo-dot error';
+      msg.textContent = 'No se pudo obtener GPS. Ingresá las coordenadas manualmente.';
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+// ── Fotos ──
+function previewFotos(ev) {
+  var preview = document.getElementById('foto-preview');
+  Array.from(ev.target.files).forEach(function(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'foto-thumb';
+      img.title = file.name;
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── Guardar ──
+function guardarEjemplar() {
+  var hoy = new Date().toISOString().split('T')[0];
+  var n = ejemplares.length + 1;
+  var ej = {
+    id: 'EJ-' + String(n).padStart(3,'0'),
+    nombre_comun:    document.getElementById('nombre-comun').value.trim(),
+    nombre_cientifico: document.getElementById('nombre-cientifico').value.trim(),
+    familia:         document.getElementById('familia').value.trim(),
+    origen:          document.getElementById('origen').value,
+    altura:          document.getElementById('altura').value,
+    dap:             document.getElementById('dap').value,
+    copa:            document.getElementById('copa').value,
+    porte:           document.getElementById('porte').value,
+    follaje:         document.getElementById('follaje').value,
+    fenologia:       document.getElementById('fenologia').value,
+    estado:          estadoActual,
+    inclinacion:     document.getElementById('inclinacion').value,
+    raices:          document.getElementById('raices').value,
+    plagas:          document.getElementById('plagas').value,
+    tronco:          document.getElementById('tronco').value,
+    intervencion:    document.getElementById('intervencion').value,
+    riesgo:          document.getElementById('riesgo').value,
+    lat:             document.getElementById('lat').value,
+    lng:             document.getElementById('lng').value,
+    sector:          document.getElementById('sector').value.trim(),
+    num_arbol:       document.getElementById('num-arbol').value,
+    entorno:         document.getElementById('entorno').value,
+    sustrato:        document.getElementById('sustrato').value,
+    observaciones:   document.getElementById('observaciones').value.trim(),
+    relevador:       document.getElementById('relevador').value.trim(),
+    fecha:           document.getElementById('fecha').value || hoy,
+    institucion:     document.getElementById('institucion').value.trim(),
+    metodo_id:       document.getElementById('metodo-id').value,
+    timestamp:       new Date().toISOString()
+  };
+  ejemplares.push(ej);
+  localStorage.setItem(STORE_KEY, JSON.stringify(ejemplares));
+  actualizarContadores();
+  actualizarID();
+  mostrarToast(ej.id + ' guardado correctamente');
+  limpiarFormulario(true);
+}
+
+// ── Limpiar ──
+function limpiarFormulario(mantenerRelevador) {
+  var hoy = new Date().toISOString().split('T')[0];
+  var relev = mantenerRelevador ? document.getElementById('relevador').value : '';
+  var inst   = mantenerRelevador ? document.getElementById('institucion').value : '';
+  ['nombre-comun','nombre-cientifico','familia','altura','dap','copa','observaciones','sector','num-arbol','lat','lng'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  ['origen','porte','follaje','fenologia','inclinacion','raices','plagas','tronco','intervencion','riesgo','entorno','sustrato','metodo-id'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fecha').value = hoy;
+  document.getElementById('estado-val').value = '';
+  document.getElementById('relevador').value = relev;
+  document.getElementById('institucion').value = inst;
+  estadoActual = '';
+  document.querySelectorAll('.estado-btn').forEach(function(b){ b.className = 'estado-btn'; });
+  document.getElementById('foto-preview').innerHTML = '';
+  document.getElementById('geo-dot').className = 'geo-dot';
+  document.getElementById('geo-msg').textContent = 'Presioná GPS para capturar la ubicación del árbol';
+  actualizarID();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Eliminar ──
+function eliminarEjemplar(idx) {
+  if (!confirm('¿Eliminar este ejemplar?')) return;
+  ejemplares.splice(idx, 1);
+  ejemplares.forEach(function(e, i) {
+    e.id = 'EJ-' + String(i+1).padStart(3,'0');
+  });
+  localStorage.setItem(STORE_KEY, JSON.stringify(ejemplares));
+  actualizarContadores();
+  actualizarID();
+  renderLista();
+  mostrarToast('Ejemplar eliminado');
+}
+
+// ── Lista ──
+function renderLista() {
+  var cont = document.getElementById('lista-container');
+  var tit  = document.getElementById('lista-titulo');
+  tit.textContent = ejemplares.length + ' ejemplar' + (ejemplares.length !== 1 ? 'es' : '') + ' relevado' + (ejemplares.length !== 1 ? 's' : '');
+  if (ejemplares.length === 0) {
+    cont.innerHTML = '<div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 4 5c0 4 2.5 7 8 7z"/><path d="M12 12C12 7 16 4 20 5c0 4-2.5 7-8 7z"/></svg><p>Aún no hay ejemplares cargados.<br>Andá a "Cargar árbol" para comenzar.</p></div>';
+    return;
+  }
+  cont.innerHTML = ejemplares.map(function(e, i) {
+    var nombre = e.nombre_comun || 'Sin nombre';
+    var geo = e.lat ? '📍 ' + parseFloat(e.lat).toFixed(4) + ', ' + parseFloat(e.lng).toFixed(4) : 'Sin GPS';
+    var dap = e.dap ? ' · DAP ' + e.dap + ' cm' : '';
+    var alt = e.altura ? ' · ' + e.altura + ' m' : '';
+    return '<div class="arbol-card">' +
+      '<span class="arbol-num">' + e.id + '</span>' +
+      '<div class="arbol-info">' +
+        '<div class="arbol-nombre">' + nombre + '</div>' +
+        (e.nombre_cientifico ? '<div class="arbol-cientifico">' + e.nombre_cientifico + '</div>' : '') +
+        '<div class="arbol-meta">' + geo + alt + dap + ' · ' + (e.fecha || '—') + '</div>' +
+      '</div>' +
+      '<span class="estado-badge badge-' + (e.estado || '') + '">' + (e.estado || 'S/D') + '</span>' +
+      '<button class="btn-del" onclick="eliminarEjemplar(' + i + ')" title="Eliminar">×</button>' +
+    '</div>';
+  }).join('');
+}
+
+// ── Mapa ──
+function initMapa() {
+  if (!mapInstance) {
+    mapInstance = L.map('map').setView([-42.7536, -65.0433], 17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 20
+    }).addTo(mapInstance);
+  }
+  mapMarkers.forEach(function(m){ m.remove(); });
+  mapMarkers = [];
+  var geoEjs = ejemplares.filter(function(e){ return e.lat && e.lng; });
+  if (geoEjs.length === 0) return;
+  var bounds = [];
+  geoEjs.forEach(function(e) {
+    var lat = parseFloat(e.lat);
+    var lng = parseFloat(e.lng);
+    var color = { Bueno:'#3B6D11', Regular:'#BA7517', Malo:'#A32D2D', Muerto:'#5F5E5A' }[e.estado] || '#639922';
+    var icon = L.divIcon({
+      className: '',
+      html: '<div style="width:14px;height:14px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.3)"></div>',
+      iconSize: [14,14],
+      iconAnchor: [7,7]
+    });
+    var popup = '<strong>' + e.id + ' — ' + (e.nombre_comun || 'S/N') + '</strong>' +
+      (e.nombre_cientifico ? '<br><em>' + e.nombre_cientifico + '</em>' : '') +
+      (e.estado ? '<br>Estado: ' + e.estado : '') +
+      (e.altura ? '<br>Altura: ' + e.altura + ' m' : '') +
+      (e.dap ? ' · DAP: ' + e.dap + ' cm' : '');
+    var marker = L.marker([lat, lng], { icon: icon }).addTo(mapInstance).bindPopup(popup);
+    mapMarkers.push(marker);
+    bounds.push([lat, lng]);
+  });
+  if (bounds.length > 0) mapInstance.fitBounds(bounds, { padding: [30, 30] });
+}
+
+// ── Exportar CSV ──
+function exportarCSV() {
+  if (ejemplares.length === 0) { mostrarToast('No hay datos para exportar'); return; }
+  var cols = ['id','nombre_comun','nombre_cientifico','familia','origen','altura','dap','copa','porte','follaje','fenologia','estado','inclinacion','raices','plagas','tronco','intervencion','riesgo','lat','lng','sector','num_arbol','entorno','sustrato','observaciones','relevador','fecha','institucion','metodo_id','timestamp'];
+  var csv = cols.join(',') + '\n';
+  ejemplares.forEach(function(e) {
+    var row = cols.map(function(c) {
+      var v = (e[c] || '').toString().replace(/"/g,'""');
+      return '"' + v + '"';
+    });
+    csv += row.join(',') + '\n';
+  });
+  var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href = url;
+  a.download = 'relevamiento_houssay_' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast('CSV exportado correctamente');
+}
+
+// ── Toast ──
+function mostrarToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+</script>
+
+</body>
+</html>
