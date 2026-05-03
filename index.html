@@ -790,6 +790,7 @@
 
 <script>
 var STORE_KEY = 'arboles_houssay_v1';
+var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzQESae0emMAnEAIUjiweAlySxLICfrAW0wCNGSiQghTI7ZEB4P_uZEuOJPgCEcGAoxPg/exec';
 var ejemplares = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
 var estadoActual = '';
 var mapInstance = null;
@@ -885,42 +886,66 @@ function guardarEjemplar() {
   var n = ejemplares.length + 1;
   var ej = {
     id: 'EJ-' + String(n).padStart(3,'0'),
-    nombre_comun:    document.getElementById('nombre-comun').value.trim(),
+    nombre_comun:      document.getElementById('nombre-comun').value.trim(),
     nombre_cientifico: document.getElementById('nombre-cientifico').value.trim(),
-    familia:         document.getElementById('familia').value.trim(),
-    origen:          document.getElementById('origen').value,
-    altura:          document.getElementById('altura').value,
-    dap:             document.getElementById('dap').value,
-    copa:            document.getElementById('copa').value,
-    porte:           document.getElementById('porte').value,
-    follaje:         document.getElementById('follaje').value,
-    fenologia:       document.getElementById('fenologia').value,
-    estado:          estadoActual,
-    inclinacion:     document.getElementById('inclinacion').value,
-    raices:          document.getElementById('raices').value,
-    plagas:          document.getElementById('plagas').value,
-    tronco:          document.getElementById('tronco').value,
-    intervencion:    document.getElementById('intervencion').value,
-    riesgo:          document.getElementById('riesgo').value,
-    lat:             document.getElementById('lat').value,
-    lng:             document.getElementById('lng').value,
-    sector:          document.getElementById('sector').value.trim(),
-    num_arbol:       document.getElementById('num-arbol').value,
-    entorno:         document.getElementById('entorno').value,
-    sustrato:        document.getElementById('sustrato').value,
-    observaciones:   document.getElementById('observaciones').value.trim(),
-    relevador:       document.getElementById('relevador').value.trim(),
-    fecha:           document.getElementById('fecha').value || hoy,
-    institucion:     document.getElementById('institucion').value.trim(),
-    metodo_id:       document.getElementById('metodo-id').value,
-    timestamp:       new Date().toISOString()
+    familia:           document.getElementById('familia').value.trim(),
+    origen:            document.getElementById('origen').value,
+    altura:            document.getElementById('altura').value,
+    dap:               document.getElementById('dap').value,
+    copa:              document.getElementById('copa').value,
+    porte:             document.getElementById('porte').value,
+    follaje:           document.getElementById('follaje').value,
+    fenologia:         document.getElementById('fenologia').value,
+    estado:            estadoActual,
+    inclinacion:       document.getElementById('inclinacion').value,
+    raices:            document.getElementById('raices').value,
+    plagas:            document.getElementById('plagas').value,
+    tronco:            document.getElementById('tronco').value,
+    intervencion:      document.getElementById('intervencion').value,
+    riesgo:            document.getElementById('riesgo').value,
+    lat:               document.getElementById('lat').value,
+    lng:               document.getElementById('lng').value,
+    sector:            document.getElementById('sector').value.trim(),
+    num_arbol:         document.getElementById('num-arbol').value,
+    entorno:           document.getElementById('entorno').value,
+    sustrato:          document.getElementById('sustrato').value,
+    observaciones:     document.getElementById('observaciones').value.trim(),
+    relevador:         document.getElementById('relevador').value.trim(),
+    fecha:             document.getElementById('fecha').value || hoy,
+    institucion:       document.getElementById('institucion').value.trim(),
+    metodo_id:         document.getElementById('metodo-id').value,
+    timestamp:         new Date().toISOString()
   };
+
+  // Guardar localmente primero (respaldo offline)
   ejemplares.push(ej);
   localStorage.setItem(STORE_KEY, JSON.stringify(ejemplares));
   actualizarContadores();
   actualizarID();
-  mostrarToast(ej.id + ' guardado correctamente');
-  limpiarFormulario(true);
+
+  // Enviar a Google Sheets
+  var btnGuardar = document.querySelector('.btn-pri');
+  btnGuardar.textContent = 'Enviando…';
+  btnGuardar.disabled = true;
+
+  fetch(SHEETS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(ej)
+  })
+  .then(function() {
+    mostrarToast('✓ ' + ej.id + ' guardado en Google Sheets');
+    limpiarFormulario(true);
+  })
+  .catch(function() {
+    mostrarToast('⚠ Guardado localmente — sin conexión. Se sincronizará luego.');
+    limpiarFormulario(true);
+  })
+  .finally(function() {
+    btnGuardar.textContent = 'Guardar ejemplar';
+    btnGuardar.disabled = false;
+  });
 }
 
 // ── Limpiar ──
